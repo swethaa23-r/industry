@@ -131,7 +131,12 @@
     </style>
 </head>
 <body>
-    <div class="error-page-wrapper">
+    <div class="error-page-wrapper" style="position: relative;">
+        <!-- Top Left Back Arrow Navigation -->
+        <a href="#" id="topBackArrow" class="top-back-arrow" aria-label="Go Back" style="position: absolute; top: 20px; left: 20px; font-size: 1.4rem; color: var(--c-navy, #0B1F33); text-decoration: none; padding: 10px 16px; border: 1px solid rgba(11,31,51,0.15); border-radius: 6px; background: #ffffff; display: inline-flex; align-items: center; justify-content: center; z-index: 99; transition: all 0.2s ease;">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-8 text-center animate__animated animate__fadeInUp">
@@ -163,34 +168,48 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const btnGoBack = document.getElementById('btnGoBack');
-            const btnGoHome = document.getElementById('btnGoHome');
+            function handleGoBack(e) {
+                if (e) e.preventDefault();
 
-            if (btnGoBack) {
-                btnGoBack.addEventListener('click', function(e) {
-                    e.preventDefault();
+                const lastPage = sessionStorage.getItem('stackly_last_page');
+                const ref = document.referrer;
+                
+                // 1. If lastPage tracked in sessionStorage is valid, go directly to it
+                if (lastPage && !lastPage.includes('404.html')) {
+                    window.location.href = lastPage;
+                    return;
+                }
+                
+                // 2. If referrer is internal and non-404, go to referrer
+                if (ref && ref.indexOf(window.location.host) !== -1 && !ref.includes('404.html')) {
+                    window.location.href = ref;
+                    return;
+                }
+                
+                // 3. Try history back if available
+                if (window.history.length > 1) {
+                    window.history.back();
+                    return;
+                }
 
-                    const lastPage = sessionStorage.getItem('stackly_last_page');
-                    const ref = document.referrer;
-                    
-                    if (lastPage && !lastPage.includes('404.html')) {
-                        window.location.href = lastPage;
-                    } else if (ref && ref.indexOf(window.location.host) !== -1 && !ref.includes('404.html')) {
-                        window.location.href = ref;
-                    } else {
-                        window.location.href = 'index.html';
-                    }
-                });
+                // 4. Ultimate fallback to index.html
+                window.location.href = 'index.html';
             }
 
+            document.addEventListener('click', function(e) {
+                const backTarget = e.target.closest('#btnGoBack, #topBackArrow, .top-back-arrow, .btn-back, .fa-arrow-left');
+                if (backTarget && !backTarget.closest('#btnGoHome')) {
+                    handleGoBack(e);
+                }
+            });
+
+            const btnGoHome = document.getElementById('btnGoHome');
             if (btnGoHome) {
                 btnGoHome.addEventListener('click', function(e) {
                     e.preventDefault();
-                    // Navigate directly to top of Home Page (index.html)
                     window.location.href = 'index.html';
                 });
             }
-        });
     </script>
 </body>
 </html>

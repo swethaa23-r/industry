@@ -13,12 +13,12 @@
   z-index: 1000;
   transition: all 0.4s ease;
   background-color: transparent;
-  padding: 20px 0;
+  padding: 10px 0;
 }
 
 .site-header.scrolled {
   background-color: var(--c-navy);
-  padding: 15px 0;
+  padding: 6px 0;
   box-shadow: var(--shadow-md);
 }
 
