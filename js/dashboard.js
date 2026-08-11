@@ -23,53 +23,85 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     
-    // Close sidebar when clicking links on mobile + TAB SWITCHING
+    // Close sidebar when clicking links on mobile + TAB SWITCHING & BROWSER BACK ARROW SUPPORT
     const dbLinks = document.querySelectorAll('.db-menu a[data-tab]');
     const allTabPanes = document.querySelectorAll('.db-tab-pane');
+
+    function switchTab(targetTabId, pushState = true, animate = true) {
+        if (!targetTabId) return;
+        const targetPane = document.getElementById(targetTabId);
+        const targetLink = document.querySelector(`.db-menu a[data-tab="${targetTabId}"]`);
+        if (!targetPane) return;
+
+        // 1. Hide all tab panes
+        allTabPanes.forEach(pane => {
+            pane.style.display = 'none';
+        });
+
+        // 2. Remove active class from all sidebar links
+        dbLinks.forEach(l => l.classList.remove('active'));
+
+        // 3. Show target pane with GSAP animation
+        targetPane.style.display = 'block';
+        if (targetLink) targetLink.classList.add('active');
+
+        if (animate && typeof gsap !== 'undefined') {
+            gsap.fromTo(targetPane, 
+                { opacity: 0, y: 14 }, 
+                { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }
+            );
+        }
+
+        // 4. Update browser history URL hash & session storage for back arrow support
+        if (pushState && window.history && window.history.pushState) {
+            const newUrl = window.location.pathname + '#' + targetTabId;
+            if (window.location.hash !== '#' + targetTabId) {
+                window.history.pushState({ tabId: targetTabId }, '', newUrl);
+            }
+        }
+        sessionStorage.setItem('stackly_active_tab', targetTabId);
+
+        // 5. Animate counters & progress bars in newly visible tab
+        if (typeof animateCounters === 'function') animateCounters(targetPane);
+        if (typeof animateProgressBars === 'function') animateProgressBars(targetPane);
+
+        // 6. Scroll to top of content area
+        const dbContent = document.querySelector('.db-content');
+        if (dbContent) dbContent.scrollTop = 0;
+        const dbMain = document.querySelector('.db-main');
+        if (dbMain) dbMain.scrollTop = 0;
+
+        // 7. Close sidebar on mobile
+        if (window.innerWidth <= 991 && sidebar && sidebar.classList.contains('show')) {
+            toggleSidebar();
+        }
+    }
 
     dbLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
             const targetTabId = link.getAttribute('data-tab');
-            const targetPane = document.getElementById(targetTabId);
-            if (!targetPane) return;
-
-            // 1. Hide all tab panes
-            allTabPanes.forEach(pane => {
-                pane.style.display = 'none';
-            });
-
-            // 2. Remove active class from all sidebar links
-            dbLinks.forEach(l => l.classList.remove('active'));
-
-            // 3. Show target pane with GSAP animation
-            targetPane.style.display = 'block';
-            if (typeof gsap !== 'undefined') {
-                gsap.fromTo(targetPane, 
-                    { opacity: 0, y: 18 }, 
-                    { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }
-                );
-            }
-
-            // 4. Set clicked link as active
-            link.classList.add('active');
-
-            // 5. Animate counters & progress bars in newly visible tab
-            if (typeof animateCounters === 'function') animateCounters(targetPane);
-            if (typeof animateProgressBars === 'function') animateProgressBars(targetPane);
-
-            // 6. Scroll to top of content area
-            const dbContent = document.querySelector('.db-content');
-            if (dbContent) dbContent.scrollTop = 0;
-            const dbMain = document.querySelector('.db-main');
-            if (dbMain) dbMain.scrollTop = 0;
-
-            // 7. Close sidebar on mobile
-            if (window.innerWidth <= 991 && sidebar && sidebar.classList.contains('show')) {
-                toggleSidebar();
-            }
+            switchTab(targetTabId, true, true);
         });
     });
+
+    // Handle Browser Back Arrow (popstate) & Hash Navigation
+    window.addEventListener('popstate', (e) => {
+        const hashTab = window.location.hash.replace('#', '');
+        const stateTab = e.state && e.state.tabId;
+        const activeTab = stateTab || hashTab || 'tab-main';
+        if (document.getElementById(activeTab)) {
+            switchTab(activeTab, false, true);
+        }
+    });
+
+    // Restore tab on page load / return from 404
+    const initialHash = window.location.hash.replace('#', '');
+    const savedTab = sessionStorage.getItem('stackly_active_tab');
+    const defaultTab = initialHash || savedTab;
+    if (defaultTab && document.getElementById(defaultTab)) {
+        switchTab(defaultTab, false, false);
+    }
     
     // Add close button dynamically for mobile since it will be 100% width
     const dbBrand = document.querySelector('.db-brand');
