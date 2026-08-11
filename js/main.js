@@ -44,6 +44,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const loaderStatus = document.getElementById('loaderStatus');
     
     if (loader) {
+        const forceHideLoader = () => {
+            loader.style.display = 'none';
+            loader.style.opacity = '0';
+            loader.style.pointerEvents = 'none';
+            loader.style.transform = 'translateY(-100%)';
+            window.dispatchEvent(new Event('loaderFinished'));
+        };
+
         const hideLoader = () => {
             if (loader.style.display === 'none') return;
             
@@ -54,32 +62,39 @@ document.addEventListener('DOMContentLoaded', () => {
             // Brief delay to let the user register the 100% completion before fading out
             setTimeout(() => {
                 // Curtain Reveal Animation
-                // 1. Fade out inner content
                 Array.from(loader.children).forEach(child => {
-                    child.style.transition = 'opacity 0.3s ease';
+                    child.style.transition = 'opacity 0.2s ease';
                     child.style.opacity = '0';
                 });
 
-                // 2. Slide the curtain up
                 setTimeout(() => {
-                    loader.style.transition = 'transform 0.8s cubic-bezier(0.77, 0, 0.175, 1)';
+                    loader.style.transition = 'transform 0.5s cubic-bezier(0.77, 0, 0.175, 1)';
                     loader.style.transform = 'translateY(-100%)';
                     
                     setTimeout(() => {
                         loader.style.display = 'none';
                         window.dispatchEvent(new Event('loaderFinished'));
-                    }, 800);
-                }, 300);
-            }, 150);
+                    }, 500);
+                }, 150);
+            }, 100);
         };
+
+        // Failsafe for back-forward cache (bfcache) navigation
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted || (performance && performance.navigation && performance.navigation.type === 2)) {
+                forceHideLoader();
+            } else {
+                hideLoader();
+            }
+        });
+
+        window.addEventListener('popstate', forceHideLoader);
 
         if (document.readyState === 'complete') {
             hideLoader();
         } else {
             window.addEventListener('load', hideLoader);
-            
-            // Absolute maximum display of 1.5 seconds as a failsafe
-            setTimeout(hideLoader, 1500);
+            setTimeout(hideLoader, 400);
         }
     } else {
         window.dispatchEvent(new Event('loaderFinished'));
