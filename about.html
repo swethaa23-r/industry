@@ -37,8 +37,16 @@
             <div class="loader-progress" id="loaderProgress" style="height: 100%; background: var(--c-orange); width: 0%; transition: width 0.1s ease;"></div>
         </div>
     </div>
-
-  <!-- Header / Navbar -->
+    <script>
+        window.addEventListener('pageshow', function(e) {
+            var l = document.getElementById('loader');
+            if (l) {
+                l.style.display = 'none';
+                l.style.opacity = '0';
+                l.style.pointerEvents = 'none';
+            }
+        });
+    </script>  <!-- Header / Navbar -->
   <header class="site-header" id="header">
     <div class="container header-inner" style="height: 60px;">
       <a href="index.html" class="logo">
