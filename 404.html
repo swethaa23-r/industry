@@ -171,20 +171,14 @@
                     e.preventDefault();
 
                     const lastPage = sessionStorage.getItem('stackly_last_page');
-                    const lastSection = sessionStorage.getItem('stackly_last_section');
-
-                    let targetPage = 'index.html';
-                    if (lastPage) {
-                        targetPage = lastPage;
-                    } else if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
-                        targetPage = document.referrer;
+                    
+                    if (document.referrer && document.referrer.indexOf(window.location.host) !== -1 && !document.referrer.endsWith('404.html')) {
+                        window.history.back();
+                    } else if (lastPage && !lastPage.endsWith('404.html')) {
+                        window.location.href = lastPage;
+                    } else {
+                        window.history.back();
                     }
-
-                    if (lastSection && !targetPage.includes('#')) {
-                        targetPage += '#' + lastSection;
-                    }
-
-                    window.location.href = targetPage;
                 });
             }
 

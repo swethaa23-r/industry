@@ -120,11 +120,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Validate Phone
+        // Validate Phone (10 digits)
         if (type === 'tel' || name.toLowerCase().includes('phone')) {
             const digits = value.replace(/\D/g, '');
-            if (value !== '' && (!phoneRegex.test(value) || digits.length < 7)) {
-                setFieldError(field, 'Please enter a valid phone number (min 7 digits)');
+            if (value !== '' && digits.length !== 10) {
+                setFieldError(field, 'Please enter a valid 10-digit phone number');
                 return false;
             }
         }

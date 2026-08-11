@@ -119,7 +119,7 @@
                             <label for="phone">Phone Number</label>
                             <div class="input-icon-wrap">
                                 <i class="fa-solid fa-phone input-icon"></i>
-                                <input type="tel" id="phone" placeholder="+1 (555) 000-0000" required>
+                                <input type="tel" id="phone" placeholder="9876543210" required>
                             </div>
                             <span class="error-msg" id="err-phone"></span>
                         </div>
@@ -142,11 +142,6 @@
                             </div>
                             <span class="error-msg" id="err-confirmPassword"></span>
                         </div>
-                    </div>
-
-                    <!-- Password Live Validation Box -->
-                    <div class="password-req-box gs-auth-stagger" id="pwdRequirements">
-                        <div class="req-item" id="req-length"><i class="fa-solid fa-xmark"></i> Minimum 6 characters</div>
                     </div>
                     
                     <div class="gs-auth-stagger mt-3">
@@ -188,35 +183,6 @@
             const signupForm = document.getElementById('signupForm');
             const passwordInput = document.getElementById('password');
             
-            // Password Validation Logic
-            const reqs = {
-                length: { regex: /.{6,}/, el: document.getElementById('req-length') }
-            };
-
-            let isPasswordStrong = false;
-
-            passwordInput.addEventListener('input', function() {
-                const pwd = this.value;
-                let passedAll = true;
-
-                for (const key in reqs) {
-                    const req = reqs[key];
-                    const icon = req.el.querySelector('i');
-                    if (req.regex.test(pwd)) {
-                        req.el.classList.add('valid');
-                        icon.classList.remove('fa-xmark');
-                        icon.classList.add('fa-check');
-                    } else {
-                        req.el.classList.remove('valid');
-                        icon.classList.remove('fa-check');
-                        icon.classList.add('fa-xmark');
-                        passedAll = false;
-                    }
-                }
-                
-                isPasswordStrong = passedAll;
-            });
-            
             // Form Submission
             if(signupForm) {
                 signupForm.addEventListener('submit', function(e) {
@@ -249,18 +215,19 @@
                         showError('email', 'Invalid email'); isValid = false;
                     }
                     
-                    // Validate Phone
-                    const phoneRegex = /^[\d\s\+\-\(\)]{7,}$/;
+                    // Validate Phone (10 digits)
+                    const phoneDigits = phone.value.replace(/\D/g, '');
                     if(phone.value.trim() === '') {
                         showError('phone', 'Required'); isValid = false;
-                    } else if(!phoneRegex.test(phone.value.trim())) {
-                        showError('phone', 'Invalid phone'); isValid = false;
+                    } else if(phoneDigits.length !== 10) {
+                        showError('phone', 'Please enter a 10-digit phone number'); isValid = false;
                     }
                     
-                    // Validate Password Strength
-                    if(!isPasswordStrong) {
-                        showError('password', 'Password does not meet all requirements');
-                        isValid = false;
+                    // Validate Password Strength (Min 6 chars)
+                    if(passwordInput.value.trim() === '') {
+                        showError('password', 'Required'); isValid = false;
+                    } else if(passwordInput.value.length < 6) {
+                        showError('password', 'Password must be at least 6 characters'); isValid = false;
                     }
                     
                     // Validate Confirm Password

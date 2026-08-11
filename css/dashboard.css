@@ -656,11 +656,13 @@ body.dashboard-body {
 .doc-card {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
     border: 1px solid #e2e8f0;
-    border-radius: 7px;
-    margin-bottom: 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background: #ffffff;
     transition: var(--transition-fast);
 }
 
@@ -672,18 +674,46 @@ body.dashboard-body {
 .doc-icon {
     font-size: 1.6rem;
     color: #dc3545;
+    flex-shrink: 0;
+}
+
+.doc-info {
+    flex: 1 1 0%;
+    min-width: 0;
 }
 
 .doc-info h5 {
-    margin: 0 0 3px 0;
-    font-size: 0.84rem;
+    margin: 0 0 4px 0;
+    font-size: 0.85rem;
     font-weight: 600;
     color: #0B1F33;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .doc-info span {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     color: #5A6A80;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.doc-card .db-btn,
+.doc-card i.fa-download,
+.doc-card a.db-btn {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.doc-card .db-btn i {
+    margin-right: 6px !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -785,10 +815,11 @@ body.dashboard-body {
    BUTTONS
    -------------------------------------------------------------------------- */
 .db-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 8px 16px;
     font-size: 0.8rem;
     font-weight: 600;
     font-family: var(--font-heading);
@@ -797,6 +828,14 @@ body.dashboard-body {
     cursor: pointer;
     border: none;
     transition: var(--transition-fast);
+    line-height: 1.2;
+}
+
+.db-btn i {
+    font-size: 0.9rem;
+    margin-right: 6px !important;
+    display: inline-block;
+    vertical-align: middle;
 }
 
 .db-btn-primary {
@@ -897,52 +936,86 @@ body.dashboard-body {
    -------------------------------------------------------------------------- */
 .milestone-track {
     position: relative;
-    padding-left: 26px;
+    padding-left: 40px;
 }
 
 .milestone-track::before {
     content: '';
     position: absolute;
-    left: 8px;
-    top: 5px;
-    bottom: 5px;
+    left: 11px;
+    top: 8px;
+    bottom: 8px;
     width: 2px;
     background: var(--c-border);
 }
 
 .milestone-item {
     position: relative;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
 }
 
 .milestone-item:last-child {
     margin-bottom: 0;
 }
 
-.milestone-item h5 {
-    font-size: 0.85rem;
-    font-weight: 600;
+.milestone-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.milestone-info {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.milestone-info h5 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--c-navy);
+    margin: 0 0 4px 0 !important;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.milestone-info p {
+    font-size: 0.78rem;
+    color: #5A6A80;
+    margin: 0 !important;
+    line-height: 1.4;
+}
+
+.milestone-action {
+    flex-shrink: 0;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
 }
 
 .milestone-dot {
     position: absolute;
-    left: -26px;
+    left: -40px;
     top: 2px;
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: var(--c-white);
     border: 2.5px solid var(--c-orange);
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 3;
+    box-shadow: 0 0 0 3px var(--db-card-bg);
 }
 
 .milestone-dot.completed {
     background: #388e3c;
     border-color: #388e3c;
     color: white;
-    font-size: 9px;
+    font-size: 10px;
 }
 
 /* --------------------------------------------------------------------------
@@ -1054,6 +1127,23 @@ body.dashboard-body {
 
 .chat-thread-item:hover, .chat-thread-item.active {
     background-color: #edf3f8;
+}
+
+.chat-thread-item .flex-grow-1 {
+    min-width: 0 !important;
+    flex: 1 1 0% !important;
+}
+
+.chat-thread-item h5 {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+}
+
+.chat-thread-item span.text-small {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
 }
 
 .msg-avatar {
@@ -1344,4 +1434,16 @@ body.dashboard-body.dashboard-menu-open {
     .db-mobile-logo {
         display: flex !important;
     }
+}
+
+/* --------------------------------------------------------------------------
+   FORM ACTIONS & SUBMIT BAR SPACING
+   -------------------------------------------------------------------------- */
+.db-form-actions-bar {
+    margin-top: 32px !important;
+    padding-top: 22px !important;
+    border-top: 1px solid rgba(11, 31, 51, 0.12) !important;
+    clear: both !important;
+    width: 100% !important;
+    display: block !important;
 }

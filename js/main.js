@@ -570,16 +570,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 404 Link Click Tracker for Section-Specific Go Back
+    // Track last visited non-404 page for seamless Go Back navigation
+    const currentPageFilename = window.location.pathname.split('/').pop() || 'index.html';
+    if (!currentPageFilename.includes('404.html')) {
+        sessionStorage.setItem('stackly_last_page', window.location.href);
+    }
+
     document.addEventListener('click', function(e) {
-        const link = e.target.closest('a[href*="404.html"]');
+        const link = e.target.closest('a[href], button');
         if (link) {
-            const parentSection = link.closest('section[id], footer[id], div[id]');
-            const sectionId = (parentSection && parentSection.id) ? parentSection.id : '';
-            const currentUrl = window.location.pathname.split('/').pop() || 'index.html';
-            
-            sessionStorage.setItem('stackly_last_page', currentUrl);
-            sessionStorage.setItem('stackly_last_section', sectionId);
+            const currentUrl = window.location.href;
+            if (!currentUrl.includes('404.html')) {
+                sessionStorage.setItem('stackly_last_page', currentUrl);
+            }
         }
     });
 
