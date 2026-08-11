@@ -483,47 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* --------------------------------------------------------------------------
-       Page Transitions (Exit)
-       -------------------------------------------------------------------------- */
-    const links = document.querySelectorAll('a[href]');
-    links.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const target = link.getAttribute('target');
-            const href = link.getAttribute('href');
-            
-            if (target === '_blank' || 
-                href.startsWith('#') || 
-                href.startsWith('mailto:') || 
-                href.startsWith('tel:') || 
-                href.startsWith('javascript:')) {
-                return;
-            }
-
-            e.preventDefault();
-            
-            const overlay = document.createElement('div');
-            overlay.style.position = 'fixed';
-            overlay.style.top = '0';
-            overlay.style.left = '0';
-            overlay.style.width = '100vw';
-            overlay.style.height = '100vh';
-            overlay.style.backgroundColor = '#0b162c';
-            overlay.style.zIndex = '999999';
-            overlay.style.opacity = '0';
-            overlay.style.pointerEvents = 'none';
-            document.body.appendChild(overlay);
-
-            gsap.to(overlay, {
-                opacity: 1,
-                duration: 0.5,
-                ease: 'power2.inOut',
-                onComplete: () => {
-                    window.location.href = href;
-                }
-            });
-        });
-    });
+    
 
     /* --------------------------------------------------------------------------
        Magnetic Buttons
