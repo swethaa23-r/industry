@@ -169,12 +169,15 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             function handleGoBack(e) {
-                if (e) e.preventDefault();
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
 
                 const lastPage = sessionStorage.getItem('stackly_last_page');
                 const ref = document.referrer;
                 
-                // 1. If lastPage tracked in sessionStorage is valid, go directly to it
+                // 1. If lastPage tracked in sessionStorage is valid and non-404, go directly to it
                 if (lastPage && !lastPage.includes('404.html')) {
                     window.location.href = lastPage;
                     return;
@@ -186,13 +189,7 @@
                     return;
                 }
                 
-                // 3. Try history back if available
-                if (window.history.length > 1) {
-                    window.history.back();
-                    return;
-                }
-
-                // 4. Ultimate fallback to index.html
+                // 3. Fallback to index.html for GitHub Pages compatibility
                 window.location.href = 'index.html';
             }
 
@@ -210,6 +207,7 @@
                     window.location.href = 'index.html';
                 });
             }
+        });
     </script>
 </body>
 </html>
